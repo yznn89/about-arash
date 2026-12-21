@@ -143,7 +143,7 @@ function Site() {
       <section id="portfolio"><div className="head" data-fx=".4"><h2>Portfolio Showcase</h2><p>Saya memulai pendidikan di SDN 134 Panorama, lalu melanjutkan ke SMP Negeri 12 Bandung. Saat ini saya masih belajar di sana untuk menambah ilmu, mengembangkan kemampuan, dan meraih cita-cita.</p></div>
         <div className="tabs"><i style={{ transform: `translateX(${tab * 100}%)` }} />{["Sekolah","Tech Stack"].map((t, i) => <button key={t} aria-selected={tab === i} onClick={() => setTab(i)}>{t}</button>)}</div>
         <div id="panel" data-fx=".45" className={(view ? "grid" : "") + (tab !== view ? " out" : "")}>{view === 0
-          ? SCHOOL.map(([l, n]) => <article className="card" key={n}><p className="meta">{l}</p><h3>{n}</h3></article>)
+          ? SCHOOL.map(([l, n, map]) => <a className="card" key={n} href={map || undefined} target="_blank" rel="noopener"><p className="meta">{l}</p><h3>{n}</h3>{map && <p className="meta">Buka di Maps</p>}</a>)
           : SKILLS.map(([n, ic]) => <div className="tech" key={n}><Icon n={ic} />{n}</div>)}</div></section>
       <section id="playlist"><div className="head" data-fx=".4"><h2>Playlist Saya</h2></div><div className="sp" data-fx=".55">
         {SPOTIFY_EMBED ? <iframe className="spot" title="Playlist Spotify" src={"https://open.spotify.com/embed/playlist/" + PLAYLIST_ID} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
