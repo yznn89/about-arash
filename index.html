@@ -13,6 +13,8 @@ const { useState, useEffect } = React;
 const Icon = ({ n }) => <span><i className={"fa-brands fa-" + n} /></span>;
 const Img = ({ k, ...p }) => <img src={SITE_IMAGES[k]} onError={e => { e.target.onerror = null; e.target.src = SITE_IMAGES.fallback; }} {...p} />;
 
+const TOUCH = matchMedia("(pointer: coarse)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (TOUCH) document.documentElement.classList.add("touch");
 const AUDIO = new Audio(SONG); AUDIO.loop = true; AUDIO.preload = "auto"; AUDIO.volume = .75;
 
 function Intro({ go, leaving }) {
@@ -56,8 +58,10 @@ function Badge() {
   const ref = React.useRef(), drag = React.useRef(null);
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let a = calm ? 3 : 18, v = 0, last = performance.now(), raf, py = scrollY;
+    let a = calm ? 3 : 18, v = 0, last = performance.now(), raf, py = scrollY, seen = true;
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); io.observe(ref.current.parentElement);
     const loop = t => {
+      if (!seen) { last = t; py = scrollY; raf = requestAnimationFrame(loop); return; }
       const dy = scrollY - py; py = scrollY;
       if (!calm && drag.current === null) v += Math.max(-.9, Math.min(.9, dy * .02));
       const k = Math.min((t - last) / 16.7, 2); last = t;
@@ -65,7 +69,7 @@ function Badge() {
       else { const target = calm ? 3 : 3 + Math.sin(t / 800) * 6; v = (v + (target - a) * .012 * k) * Math.pow(.97, k); a += v * k; }
       ref.current.style.transform = `rotate(${a}deg)`; raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop); return () => { cancelAnimationFrame(raf); io.disconnect(); };
   }, []);
   const move = e => {
     const r = ref.current.parentElement.getBoundingClientRect();
@@ -98,25 +102,30 @@ function Site() {
   useEffect(() => { const t = setTimeout(() => setView(tab), 250); return () => clearTimeout(t); }, [tab]);
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, root = document.documentElement;
-    const lenis = !calm && window.Lenis ? new Lenis({ lerp: .085 }) : null;
-    let raf;
+    const lenis = !calm && !TOUCH && window.Lenis ? new Lenis({ lerp: .085 }) : null;
+    let raf, io, hero;
     const loop = t => {
       if (lenis) lenis.raf(t);
       const h = innerHeight, y = scrollY, end = y + h >= root.scrollHeight - 4;
-      root.style.setProperty("--hero", calm ? 0 : Math.min(1, y / h).toFixed(3));
+      const hv = calm ? "0" : Math.min(1, y / h).toFixed(3);
+      if (hv !== hero) root.style.setProperty("--hero", hero = hv);
       document.querySelectorAll("[data-fx]").forEach(el => {
         let top = 0; for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
         const p = calm || end ? 1 : Math.max(0, Math.min(1, (h * .98 - top + y) / (h * el.dataset.fx)));
-        el.style.setProperty("--p", p.toFixed(3));
+        const v = p.toFixed(3);
+        if (el._p !== v) el.style.setProperty("--p", el._p = v);
       });
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    if (TOUCH) {
+      io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -12% 0px" });
+      document.querySelectorAll("[data-fx]").forEach(el => io.observe(el));
+    } else raf = requestAnimationFrame(loop);
     const jump = e => { const a = e.target.closest('a[href^="#"]'); if (a && lenis) { e.preventDefault(); lenis.scrollTo(a.getAttribute("href"), { duration: 1.4 }); } };
     document.addEventListener("click", jump);
     const spy = () => { let id = "home"; document.querySelectorAll("main section").forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) id = s.id; }); setActive(id); };
     addEventListener("scroll", spy, { passive: true });
-    return () => { cancelAnimationFrame(raf); if (lenis) lenis.destroy(); document.removeEventListener("click", jump); removeEventListener("scroll", spy); };
+    return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); if (lenis) lenis.destroy(); document.removeEventListener("click", jump); removeEventListener("scroll", spy); };
   }, []);
   const spotify = "https://open.spotify.com/playlist/" + PLAYLIST_ID;
   return <>
