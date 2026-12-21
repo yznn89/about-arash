@@ -51,3 +51,13 @@ input,textarea{font-family:Outfit,sans-serif}
 .intro::before,.intro::after{position:absolute;z-index:-1;left:50%;top:50%;translate:-50% -50%;pointer-events:none}
 .intro::before{content:"嵐";font:300 min(88vw,520px)/1 'Noto Serif JP',serif;color:#ffffff0a}
 .intro::after{content:"";width:min(92vw,520px);aspect-ratio:1;border-radius:50%;border:1px dashed #ffffff26;background:radial-gradient(circle closest-side,transparent calc(86% - 1px),#ffffff1a 86%,transparent calc(86% + 1px));animation:spin 40s linear infinite}
+
+/* Scroll ringan di HP: efek tidak lagi dihitung ulang tiap frame */
+@media(pointer:coarse){
+html:root{--hero:0!important}
+[data-fx]{--p:1!important}
+[data-rv]{opacity:0;translate:0 24px;transition:opacity .7s ease,translate .7s var(--ease-smooth)}
+[data-rv="in"]{opacity:1;translate:0 0}
+#panel[data-rv].out{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){[data-rv]{opacity:1;translate:none}}
