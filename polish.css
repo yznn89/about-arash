@@ -61,3 +61,4 @@ html:root{--hero:0!important}
 #panel[data-rv].out{opacity:0}
 }
 @media(prefers-reduced-motion:reduce){[data-rv]{opacity:1;translate:none}}
+
