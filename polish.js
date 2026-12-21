@@ -88,3 +88,44 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
   }).observe(root, { childList: true, subtree: true, characterData: true });
   scan();
 })();
+
+// Paragraf "Hi, I'm Ananda Arashi Signi...": ditulis huruf demi huruf saat masuk layar
+(() => {
+  const root = document.getElementById("root");
+  if (!root || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const type = p => {
+    const chars = [...p.querySelectorAll(".tw-c")];
+    if (!chars.length) return;
+    const per = Math.min(28, 6000 / chars.length); // maksimal sekitar 6 detik
+    let shown = 0, t0 = null, cur = null;
+    const step = t => {
+      if (t0 === null) t0 = t;
+      const n = Math.min(chars.length, Math.floor((t - t0) / per) + 1);
+      for (; shown < n; shown++) chars[shown].classList.add("on");
+      if (cur) cur.classList.remove("cur");
+      cur = chars[n - 1]; cur.classList.add("cur");
+      if (n < chars.length) requestAnimationFrame(step);
+      else { p.dataset.tw = "done"; setTimeout(() => cur.classList.remove("cur"), 2000); }
+    };
+    requestAnimationFrame(step);
+  };
+
+  const io = new IntersectionObserver(list => list.forEach(x => {
+    if (!x.isIntersecting) return;
+    io.unobserve(x.target);
+    setTimeout(() => type(x.target), 250);
+  }), { threshold: .1, rootMargin: "0px 0px -10% 0px" });
+
+  const prep = p => {
+    p.dataset.tw = "wait";
+    p.querySelectorAll(":scope > span").forEach(w => {
+      const txt = w.textContent; w.textContent = "";
+      for (const ch of txt) { const b = document.createElement("b"); b.className = "tw-c"; b.textContent = ch; w.appendChild(b); }
+    });
+    io.observe(p);
+  };
+  const scan = () => root.querySelectorAll(".words:not([data-tw])").forEach(prep);
+  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  scan();
+})();
