@@ -54,11 +54,14 @@ const Words = ({ text }) => { const w = text.split(" "); return <p className="wo
 
 function Badge() {
   const ref = React.useRef(), card = React.useRef(), drag = React.useRef(null);
+  const tap = React.useRef(null), side = React.useRef(0);
+  const [back, setBack] = useState(false);
+  const flip = () => { side.current = side.current ? 0 : 180; setBack(side.current === 180); };
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const STEP = 1 / 120;
     // a = sudut ayunan, s = tarikan tali; v dan sv = kecepatannya
-    let a = calm ? 0 : 16, v = 0, s = 0, sv = 0, last = performance.now(), acc = 0, raf, py = scrollY;
+    let f = 0, fv = 0, a = calm ? 0 : 16, v = 0, s = 0, sv = 0, last = performance.now(), acc = 0, raf, py = scrollY;
     const loop = t => {
       acc += Math.min((t - last) / 1000, .05); last = t;
       const dy = scrollY - py; py = scrollY;
@@ -75,10 +78,11 @@ function Badge() {
       while (acc >= STEP) {
         v += ((ta - a) * k - v * c) * STEP; a += v * STEP;
         sv += ((ts - s) * 260 - sv * (d ? 30 : 11)) * STEP; s += sv * STEP;
+        fv += ((side.current - f) * 120 - fv * 17) * STEP; f += fv * STEP;
         acc -= STEP;
       }
       ref.current.style.transform = `rotate(${a}deg)`; ref.current.style.setProperty("--s", s + "px");
-      card.current.style.transform = `perspective(900px) rotateY(${calm ? 0 : Math.max(-24, Math.min(24, v * .14))}deg)`;
+      card.current.style.transform = `perspective(900px) rotateY(${calm ? side.current : f + Math.max(-24, Math.min(24, v * .14))}deg)`;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
@@ -87,9 +91,15 @@ function Badge() {
     const r = ref.current.parentElement.getBoundingClientRect(), dx = r.left + r.width / 2 - x, dy = y - r.top;
     return { deg: Math.atan2(dx, Math.max(dy, 40)) * 180 / Math.PI, len: Math.hypot(dx, dy) };
   };
-  const down = e => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, off: null, len: 0 }; };
+  const down = e => { tap.current = { x: e.clientX, y: e.clientY, t: e.timeStamp }; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, off: null, len: 0 }; };
   const move = e => { if (drag.current) { drag.current.x = e.clientX; drag.current.y = e.clientY; } };
-  const stop = () => { drag.current = null; };
+  const stop = e => {
+    drag.current = null;
+    const p = tap.current;
+    if (e.type === "pointerup" && p && e.timeStamp - p.t < 350 && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8) flip();
+    if (e.type !== "lostpointercapture") tap.current = null;
+  };
+  const key = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } };
   return <div className="hang"><div className="swing" ref={ref}>
     <div className="strap" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map(i => <span key={i}>ARASH</span>)}</div>
     <div className="grab" onPointerDown={down} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>
@@ -103,7 +113,15 @@ function Badge() {
           <path d="M26 49C32 58 33 66 32 74" strokeWidth="2.5" />
         </g>
       </svg>
-      <figure ref={card}><Img k="hero" alt="Arash" draggable="false" /></figure>
+      <figure ref={card} tabIndex="0" role="button" aria-pressed={back} aria-label="Balik kartu" onKeyDown={key}>
+        <div className="face front"><Img k="hero" alt="Arash" draggable="false" /></div>
+        <div className="face back" aria-hidden={!back}>
+          <strong>ARASH</strong><em>Frontend Developer</em>
+          <span>Ananda Arashi Signi<br />Student &amp; Tech Enthusiast</span>
+          <ul>{SKILLS.map(([n]) => <li key={n}>{n}</li>)}</ul>
+          <i className="bars" /><small>ARASH.DEV</small>
+        </div>
+      </figure>
     </div></div></div>;
 }
 
