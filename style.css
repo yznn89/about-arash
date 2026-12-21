@@ -44,9 +44,9 @@ dialog{margin:auto;width:min(560px,100% - 28px);background:var(--surface);color:
 .sp{max-width:700px;margin:24px auto;padding:18px;background:#121212;border-radius:24px}.sph{color:#1ed760;font-size:20px;margin-bottom:12px}.sp .spot{margin:0;height:352px}
 .spc{background:#2d5a57;border-radius:16px;padding:18px}.spc p{color:#fff}.spc ol{padding-left:22px;margin:10px 0}.spc small{display:block;color:#b8d0ce}
 .intro{position:fixed;inset:0;z-index:20;background:#000;display:grid;place-content:center;text-align:center;cursor:pointer;transition:transform 1.1s cubic-bezier(.76,0,.24,1);will-change:transform}.intro.leave{transform:translate3d(0,-100%,0);pointer-events:none}
-.intro h1{font:300 clamp(2.6rem,11vw,6rem) 'Noto Serif JP',serif;letter-spacing:.35em;padding-left:.35em;margin:0;animation:kana 2.4s var(--ease-elegant) both}
+.intro h1{font:300 clamp(2.6rem,11vw,6rem) 'Noto Serif JP',serif;letter-spacing:.35em;padding-left:.35em;margin:0;}
 .intro p{font:11px 'Space Mono',monospace;letter-spacing:.4em;margin-top:18px;animation:up 1s .9s var(--ease-smooth) both}
-@keyframes kana{from{opacity:0;letter-spacing:.05em}to{opacity:1;letter-spacing:.35em}}
+
 .sp{text-align:center}.sp .btn{margin-top:14px}
 .hang{animation:fall 1.4s var(--ease-elegant) both}.swing:active{cursor:grabbing}@keyframes fall{from{opacity:0;translate:0 -70px}}
 .hang{position:relative;margin-top:-30px}.hang::before{content:"";position:absolute;z-index:1;top:-3px;left:calc(50% - 110px);width:220px;height:6px;border-radius:3px;background:#8a8a8a}.hang::after{content:"";position:absolute;z-index:2;top:-7px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#ddd}@media(max-width:800px){.hang{margin-top:16px}}
@@ -99,3 +99,24 @@ main{overflow-x:clip}
 .touch h1 .l2{animation:driftR linear both;animation-timeline:scroll(root);animation-range:0 500px}
 }
 @keyframes driftL{to{translate:-40px 0}}@keyframes driftR{to{translate:40px 0}}
+
+/* intro */
+html:not(.go){overflow:hidden}
+html:not(.go) .ln i,html:not(.go) .e,html:not(.go) .hang{animation-play-state:paused}
+.intro{overflow:hidden;border-bottom:1px solid #333;box-shadow:0 30px 60px #000;transition:transform 1.15s cubic-bezier(.76,0,.24,1) .28s}
+.intro.leave{transform:translate3d(0,calc(-100% - 100px),0)}
+.intro::before{content:"嵐";position:absolute;inset:0;z-index:-1;display:grid;place-items:center;font:300 min(86vw,60vh)/1 'Noto Serif JP',serif;color:#ffffff0b;opacity:0}
+.intro.ready::before{animation:storm 2.8s var(--ease-elegant) both}
+@keyframes storm{from{opacity:0;transform:scale(1.3) rotate(-10deg)}to{opacity:1;transform:none}}
+.intro h1 span{display:inline-block;opacity:0;will-change:transform,opacity}
+.intro.ready h1 span{animation:gust 1.1s var(--ease-elegant) calc(.15s + var(--i)*.18s) both,bob 1.6s ease-in-out calc(1.3s + var(--i)*.18s) infinite alternate}
+.intro.ready.leave h1 span{animation:bob 1.6s ease-in-out calc(1.3s + var(--i)*.18s) infinite alternate,blow .55s cubic-bezier(.55,0,.8,.4) calc(var(--i)*.06s) both}
+@keyframes gust{from{opacity:0;transform:translate3d(.8em,.25em,0) skewX(-24deg) scale(.85)}to{opacity:1;transform:none}}
+@keyframes bob{to{translate:0 -.07em}}
+@keyframes blow{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(-.7em,-.5em,0) skewX(20deg)}}
+.intro.leave p,.intro.leave .load,.intro.leave .enter.show{animation:hilang .35s both}
+@keyframes hilang{from{opacity:1}to{opacity:0}}
+html h1 .ln i{animation-delay:.65s}html h1 .l2 i{animation-delay:.77s}
+html .e{animation-delay:.85s}html h2.e{animation-delay:.95s}html .hero p.e:not(.meta){animation-delay:1.05s}html .tags.e{animation-delay:1.15s}
+html .hang{animation-delay:.55s}
+@media(prefers-reduced-motion:reduce){.intro h1 span,.intro::before{opacity:1}.intro.ready::before{animation:none}}
