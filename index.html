@@ -77,7 +77,7 @@ function Badge() {
         sv += ((ts - s) * 260 - sv * (d ? 30 : 11)) * STEP; s += sv * STEP;
         acc -= STEP;
       }
-      ref.current.style.transform = `rotate(${a}deg) translate3d(0,${s}px,0)`;
+      ref.current.style.transform = `rotate(${a}deg)`; ref.current.style.setProperty("--s", s + "px");
       card.current.style.transform = `perspective(900px) rotateY(${calm ? 0 : Math.max(-24, Math.min(24, v * .14))}deg)`;
       raf = requestAnimationFrame(loop);
     };
