@@ -35,3 +35,56 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
   new MutationObserver(scan).observe(document.getElementById("root"), { childList: true, subtree: true });
   scan();
 }
+
+
+// Animasi teks: tiap teks muncul halus sekali saat masuk layar.
+(() => {
+  const root = document.getElementById("root");
+  if (!root || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Teks yang belum punya animasi sendiri (judul hero, paragraf "About", judul bagian, dll. sudah beranimasi)
+  const SEL = [
+    ".brand", "#menu", ".nav nav a",
+    ".hero .tags li",
+    "#about .meta:not(.e)", "#about blockquote", "#about .btn",
+    ".tabs button", ".card .meta", ".card h3", ".tech",
+    ".sp p", ".sp .btn",
+    ".box h2", ".box>p:not(.note)", ".box .btn"
+  ].join(",");
+
+  const delay = el => {
+    const u = el.closest(".card,.tech,.tags li,.social .btn") || el, p = u.parentElement;
+    const i = p ? Array.prototype.indexOf.call(p.children, u) : 0;
+    return Math.min(i, 8) * 70
+      + (el !== u && el.tagName === "H3" ? 90 : 0)
+      + (el.closest(".nav") ? 500 : 0)
+      + (el.closest(".tags") ? 700 : 0);
+  };
+
+  const io = new IntersectionObserver(list => list.forEach(x => {
+    if (!x.isIntersecting) return;
+    x.target.dataset.ta = "in";
+    io.unobserve(x.target);
+  }), { rootMargin: "0px 0px -6% 0px" });
+
+  const scan = () => document.querySelectorAll(SEL).forEach(el => {
+    if (el.dataset.ta) return;
+    el.style.setProperty("--ta-d", delay(el) + "ms");
+    el.dataset.ta = "wait";
+    io.observe(el);
+  });
+
+  // Pesan status (.note) dianimasikan ulang tiap teksnya berganti
+  const pulse = n => {
+    const el = (n.nodeType === 3 ? n.parentElement : n);
+    const note = el && el.closest && el.closest(".note");
+    if (!note || !note.textContent.trim()) return;
+    delete note.dataset.ta; void note.offsetWidth; note.dataset.ta = "in";
+  };
+
+  new MutationObserver(recs => {
+    scan();
+    recs.forEach(r => pulse(r.target));
+  }).observe(root, { childList: true, subtree: true, characterData: true });
+  scan();
+})();
