@@ -120,3 +120,6 @@ html h1 .ln i{animation-delay:.65s}html h1 .l2 i{animation-delay:.77s}
 html .e{animation-delay:.85s}html h2.e{animation-delay:.95s}html .hero p.e:not(.meta){animation-delay:1.05s}html .tags.e{animation-delay:1.15s}
 html .hang{animation-delay:.55s}
 @media(prefers-reduced-motion:reduce){.intro h1 span,.intro::before{opacity:1}.intro.ready::before{animation:none}}
+
+/* playlist: abu senada dengan kartu lain */
+.sp{background:var(--surface);border:1px solid var(--border)}.spot{color-scheme:normal}
