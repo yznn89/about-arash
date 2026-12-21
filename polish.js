@@ -20,3 +20,18 @@ addEventListener("click", e => {
   const btn = intro && intro.querySelector(".enter.show");
   if (btn) btn.classList.add("pressed");
 }, true);
+
+// Di HP: tiap bagian muncul sekali dengan halus saat masuk layar
+if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(list => list.forEach(x => {
+    if (!x.isIntersecting) return;
+    x.target.dataset.rv = "in";
+    io.unobserve(x.target);
+  }), { rootMargin: "0px 0px -6% 0px" });
+  const scan = () => document.querySelectorAll("[data-fx]:not([data-rv])").forEach(el => {
+    el.dataset.rv = "wait";
+    io.observe(el);
+  });
+  new MutationObserver(scan).observe(document.getElementById("root"), { childList: true, subtree: true });
+  scan();
+}
