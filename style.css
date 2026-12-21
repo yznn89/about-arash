@@ -94,3 +94,27 @@ h1 .ln i{animation:rise 1.2s var(--ease-elegant) both}h1 .l2 i{animation-delay:.
 .hang::after{content:"";z-index:3;top:-11px;left:calc(50% - 19px);width:38px;height:25px;border-radius:9px 9px 3px 3px;background:linear-gradient(#ffffff38,transparent 30%,transparent 62%,#000 66%,#ffffff30 72%,transparent 78%),linear-gradient(90deg,#000,#202020 50%,#000);box-shadow:inset 0 0 0 1px #ffffff38,0 4px 6px #000a}
 .strap{height:calc(var(--len,150px) + var(--s,0px))}
 @media(max-width:800px){.hang{margin-top:16px}.hang::after{content:""}.strap{--len:110px}}
+
+/* Kartu bolak-balik */
+.grab figure{transform-style:preserve-3d;outline-offset:6px}
+.grab figure::before{transform:translateZ(2px)}
+.face.front{transform:translateZ(1px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{position:absolute;inset:0;transform:rotateY(180deg) translateZ(1px);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:36px 16px 14px;text-align:center;border-radius:12px;border:1px solid #ffffff40;color:#fff;background:linear-gradient(#ffffff12 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#ffffff12 1px,transparent 1px) 0 0/24px 24px,radial-gradient(circle at 80% 10%,#ffffff30,transparent 55%),#0d0d0d}
+.back::before{content:"";position:absolute;top:12px;left:calc(50% - 20px);width:40px;height:9px;border-radius:9px;background:#000;box-shadow:0 0 0 1px #ffffff40}
+.back strong{font:800 clamp(2rem,11vw,2.7rem)/1 Syne,sans-serif;letter-spacing:.06em;margin-top:8px}
+.back em{font:400 11px 'Space Mono',monospace;font-style:normal;color:#bbb;margin-top:6px}
+.back span{font-size:13px;line-height:1.5;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff30;width:100%}
+.back ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:12px}
+.back li{font:10px 'Space Mono',monospace;border:1px solid #ffffff40;border-radius:5px;padding:0 7px}
+.back .bars{margin-top:auto;width:80%;height:26px;flex:none;background:repeating-linear-gradient(90deg,#eee 0 2px,transparent 2px 4px,#eee 4px 5px,transparent 5px 9px,#eee 9px 12px,transparent 12px 14px)}
+.back small{font:10px 'Space Mono',monospace;color:#999;margin-top:6px;letter-spacing:.2em}
+
+/* Bingkai kartu: tebal sama di 4 sisi, depan dan belakang */
+.grab figure{--frame:linear-gradient(135deg,#f5f5f5,#9b9b9b 30%,#e9e9e9 52%,#858585 76%,#d4d4d4);padding:12px;border-radius:18px;background:var(--frame);box-shadow:0 30px 60px #000a,0 0 0 1px #ffffff55}
+.grab figure::before{top:2px;height:8px}
+.clasp{margin-bottom:-20px}
+.face.front img{border-radius:6px}
+.face.front::after,.face.back::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 1px #0009;pointer-events:none}
+.face.back{border:12px solid transparent;border-radius:18px;padding:22px 10px 8px;background:linear-gradient(#ffffff12 1px,transparent 1px) padding-box 0 0/24px 24px,linear-gradient(90deg,#ffffff12 1px,transparent 1px) padding-box 0 0/24px 24px,radial-gradient(circle at 80% 10%,#ffffff30,transparent 55%) padding-box,linear-gradient(#0d0d0d,#0d0d0d) padding-box,var(--frame) border-box}
+.back::before{top:-10px;height:8px;box-shadow:none}
+.back strong{margin-top:0}.back span{margin-top:10px;padding-top:8px}.back ul{margin-top:8px}.back .bars{flex:0 1 26px;min-height:12px}
