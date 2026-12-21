@@ -62,3 +62,36 @@ html:root{--hero:0!important}
 }
 @media(prefers-reduced-motion:reduce){[data-rv]{opacity:1;translate:none}}
 
+
+/* Animasi teks */
+
+@keyframes ta-up{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
+@keyframes ta-down{from{opacity:0;transform:translateY(-12px);filter:blur(4px)}}
+@keyframes ta-pop{from{opacity:0;transform:translateY(10px) scale(.92);filter:blur(4px)}}
+
+/* Menunggu masuk layar */
+[data-ta="wait"]{opacity:0}
+/* Dimainkan sekali; fill "backwards" supaya hover/transisi lama tetap normal setelah selesai */
+[data-ta="in"]{animation:var(--ta-k,ta-up) .9s var(--ease-elegant) var(--ta-d,0ms) backwards}
+
+/* Gaya per jenis teks */
+.nav [data-ta]{--ta-k:ta-down}
+.tags [data-ta],.tabs [data-ta],.tech[data-ta],.btn[data-ta]{--ta-k:ta-pop}
+
+/* Teks di sisi belakang kartu: muncul bergantian saat kartu dibalik */
+.face.back[aria-hidden="false"] :is(strong,em,span,ul,small){animation:ta-up .7s var(--ease-elegant) backwards}
+.face.back[aria-hidden="false"] strong{animation-delay:.15s}
+.face.back[aria-hidden="false"] em{animation-delay:.22s}
+.face.back[aria-hidden="false"] span{animation-delay:.3s}
+.face.back[aria-hidden="false"] ul{animation-delay:.38s}
+.face.back[aria-hidden="false"] small{animation-delay:.5s}
+
+@media(prefers-reduced-motion:reduce){[data-ta]{opacity:1!important;animation:none!important}}
+
+/* Paragraf About: animasi mengetik */
+.words[data-tw] span{opacity:1}
+.tw-c{font-weight:inherit;visibility:hidden}
+.tw-c.on{visibility:visible}
+.tw-c.cur{position:relative}
+.tw-c.cur::after{content:"";position:absolute;left:100%;top:.2em;width:2px;height:1.1em;margin-left:1px;background:#fff;animation:tw-blink .7s steps(1) infinite}
+@keyframes tw-blink{50%{opacity:0}}
