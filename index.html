@@ -15,10 +15,12 @@ const Img = ({ k, ...p }) => <img src={SITE_IMAGES[k]} onError={e => { e.target.
 
 const TOUCH = matchMedia("(pointer: coarse)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (TOUCH) document.documentElement.classList.add("touch");
+history.scrollRestoration = "manual";
 const AUDIO = new Audio(SONG); AUDIO.loop = true; AUDIO.preload = "auto"; AUDIO.volume = .75;
 
 function Intro({ go, leaving }) {
-  const [pct, setPct] = useState(0), [tap, setTap] = useState(false), busy = React.useRef(false);
+  const [pct, setPct] = useState(0), [tap, setTap] = useState(false), busy = React.useRef(false), [font, setFont] = useState(false);
+  useEffect(() => { const ok = () => setFont(true); Promise.race([document.fonts.load('300 40px "Noto Serif JP"', "アラシ嵐"), new Promise(r => setTimeout(r, 1200))]).then(ok, ok); }, []);
   const start = auto => {
     if (busy.current) return; busy.current = true;
     const t = setTimeout(go, 3000);
@@ -36,8 +38,8 @@ function Intro({ go, leaving }) {
     };
     raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
   }, []);
-  return <div className={"intro" + (leaving ? " leave" : "")} onClick={() => tap && start(false)}>
-    <h1 lang="ja">アラシ</h1><p>ARASH.DEV</p><div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div>
+  return <div className={"intro" + (font ? " ready" : "") + (leaving ? " leave" : "")} onClick={() => tap && start(false)}>
+    <h1 lang="ja" aria-label="アラシ">{[..."アラシ"].map((x, i) => <span key={i} aria-hidden="true" style={{ "--i": i }}>{x}</span>)}</h1><p>ARASH.DEV</p><div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div>
     <button className={"enter" + (tap ? " show" : "")} disabled={!tap}>Ketuk untuk masuk</button></div>;
 }
 
@@ -61,7 +63,7 @@ function Badge() {
     let a = calm ? 3 : 18, v = 0, last = performance.now(), raf, py = scrollY, seen = true;
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); io.observe(ref.current.parentElement);
     const loop = t => {
-      if (!seen) { last = t; py = scrollY; raf = requestAnimationFrame(loop); return; }
+      if (!seen || !document.documentElement.classList.contains("go")) { last = t; py = scrollY; raf = requestAnimationFrame(loop); return; }
       const dy = scrollY - py; py = scrollY;
       if (!calm && drag.current === null) v += Math.max(-.9, Math.min(.9, dy * .02));
       const k = Math.min((t - last) / 16.7, 2); last = t;
@@ -103,9 +105,10 @@ function Site() {
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, root = document.documentElement;
     const lenis = !calm && !TOUCH && window.Lenis ? new Lenis({ lerp: .085 }) : null;
-    let raf, io, hero;
+    if (lenis) lenis.stop();
+    let raf, io, hero, run = false;
     const loop = t => {
-      if (lenis) lenis.raf(t);
+      if (lenis) { if (!run && root.classList.contains("go")) { run = true; lenis.start(); } lenis.raf(t); }
       const h = innerHeight, y = scrollY, end = y + h >= root.scrollHeight - 4;
       const hv = calm ? "0" : Math.min(1, y / h).toFixed(3);
       if (hv !== hero) root.style.setProperty("--hero", hero = hv);
@@ -158,8 +161,8 @@ function Site() {
 }
 function App() {
   const [on, setOn] = useState(false), [intro, setIntro] = useState(true);
-  useEffect(() => { if (on) { const t = setTimeout(() => setIntro(false), 1200); return () => clearTimeout(t); } }, [on]);
-  return <>{on && <Site />}{on && <Music />}{intro && <Intro leaving={on} go={() => setOn(true)} />}</>;
+  useEffect(() => { if (on) { document.documentElement.classList.add("go"); const t = setTimeout(() => setIntro(false), 1600); return () => clearTimeout(t); } }, [on]);
+  return <><Site />{on && <Music />}{intro && <Intro leaving={on} go={() => setOn(true)} />}</>;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 </script></body></html>
