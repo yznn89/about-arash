@@ -1,11 +1,11 @@
 // ===== EDIT DI SINI =====
 const SITE_IMAGES = {
-  hero: "hero.jpg",      // boleh diganti link Catbox
+  hero: "hero.jpg",
   about: "about.jpg",
   fallback: "fallback.jpg"
 };
 const SCHOOL = [["SD","SDN 134 Panorama"],["SMP (sekarang)","SMP Negeri 12 Bandung"]];
 const SKILLS = [["HTML5","html5"],["CSS3","css3-alt"],["JavaScript","js"],["React","react"]];
-const SOCIAL = { Instagram:"https://www.instagram.com/arasshehe?jplx=a3Q5Z254aXRibHR6", WhatsApp:"wa.me/6285950227253", GitHub:"https://github.com/yznn89", TikTok:"tiktok.com/@yzeen.gss" }; // link https:// lengkap
+const SOCIAL = { Instagram:"https://www.instagram.com/arasshehe", GitHub:"https://github.com/yznn89", TikTok:"https://tiktok.com/@yzeen.gss" };
 const PLAYLIST_ID = "1CZsW4ljFAC3HehfQwgFGj";
 const SPOTIFY_EMBED = true;
