@@ -149,7 +149,7 @@ function Site() {
           ? SCHOOL.map(([l, n, map]) => <a className="card" key={n} href={map || undefined} target="_blank" rel="noopener"><p className="meta">{l}</p><h3>{n}</h3>{map && <p className="meta">Buka di Maps</p>}</a>)
           : SKILLS.map(([n, ic]) => <div className="tech" key={n}><Icon n={ic} />{n}</div>)}</div></section>
       <section id="playlist"><div className="head" data-fx=".4"><h2>Playlist Saya</h2></div><div className="sp" data-fx=".55">
-        {SPOTIFY_EMBED ? <iframe className="spot" title="Playlist Spotify" src={"https://open.spotify.com/embed/playlist/" + PLAYLIST_ID} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
+        {SPOTIFY_EMBED ? <iframe className="spot" title="Playlist Spotify" src={"https://open.spotify.com/embed/playlist/" + PLAYLIST_ID + "?theme=0"} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
           : <p>Pemutar Spotify tampil di versi download.</p>}
         <a className="btn" href={spotify} target="_blank" rel="noopener">Buka di Spotify</a></div></section>
       <section id="contact"><div className="contact"><div className="box" data-fx=".4"><h2>Contact Me</h2><p>Hubungi saya lewat aplikasi ini.</p><div className="social">
