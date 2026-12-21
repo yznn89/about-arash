@@ -13,14 +13,10 @@ const { useState, useEffect } = React;
 const Icon = ({ n }) => <span><i className={"fa-brands fa-" + n} /></span>;
 const Img = ({ k, ...p }) => <img src={SITE_IMAGES[k]} onError={e => { e.target.onerror = null; e.target.src = SITE_IMAGES.fallback; }} {...p} />;
 
-const TOUCH = matchMedia("(pointer: coarse)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (TOUCH) document.documentElement.classList.add("touch");
-history.scrollRestoration = "manual";
 const AUDIO = new Audio(SONG); AUDIO.loop = true; AUDIO.preload = "auto"; AUDIO.volume = .75;
 
 function Intro({ go, leaving }) {
-  const [pct, setPct] = useState(0), [tap, setTap] = useState(false), busy = React.useRef(false), [font, setFont] = useState(false);
-  useEffect(() => { const ok = () => setFont(true); Promise.race([document.fonts.load('300 40px "Noto Serif JP"', "アラシ嵐"), new Promise(r => setTimeout(r, 1200))]).then(ok, ok); }, []);
+  const [pct, setPct] = useState(0), [tap, setTap] = useState(false), busy = React.useRef(false);
   const start = auto => {
     if (busy.current) return; busy.current = true;
     const t = setTimeout(go, 3000);
@@ -38,8 +34,8 @@ function Intro({ go, leaving }) {
     };
     raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
   }, []);
-  return <div className={"intro" + (font ? " ready" : "") + (leaving ? " leave" : "")} onClick={() => tap && start(false)}>
-    <h1 lang="ja" aria-label="アラシ">{[..."アラシ"].map((x, i) => <span key={i} aria-hidden="true" style={{ "--i": i }}>{x}</span>)}</h1><p>ARASH.DEV</p><div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div>
+  return <div className={"intro" + (leaving ? " leave" : "")} onClick={() => tap && start(false)}>
+    <h1 lang="ja">アラシ</h1><p>ARASH.DEV</p><div className="load"><i style={{ transform: `scaleX(${pct})` }} /></div>
     <button className={"enter" + (tap ? " show" : "")} disabled={!tap}>Ketuk untuk masuk</button></div>;
 }
 
@@ -57,30 +53,58 @@ function Music() {
 const Words = ({ text }) => { const w = text.split(" "); return <p className="words" data-fx=".75" style={{ "--n": w.length }}>{w.map((x, i) => <React.Fragment key={i}><span style={{ "--i": i }}>{x}</span> </React.Fragment>)}</p>; };
 
 function Badge() {
-  const ref = React.useRef(), drag = React.useRef(null);
+  const ref = React.useRef(), card = React.useRef(), drag = React.useRef(null);
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let a = calm ? 3 : 18, v = 0, last = performance.now(), raf, py = scrollY, seen = true;
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); io.observe(ref.current.parentElement);
+    const STEP = 1 / 120;
+    // a = sudut ayunan, s = tarikan tali; v dan sv = kecepatannya
+    let a = calm ? 0 : 16, v = 0, s = 0, sv = 0, last = performance.now(), acc = 0, raf, py = scrollY;
     const loop = t => {
-      if (!seen || !document.documentElement.classList.contains("go")) { last = t; py = scrollY; raf = requestAnimationFrame(loop); return; }
+      acc += Math.min((t - last) / 1000, .05); last = t;
       const dy = scrollY - py; py = scrollY;
-      if (!calm && drag.current === null) v += Math.max(-.9, Math.min(.9, dy * .02));
-      const k = Math.min((t - last) / 16.7, 2); last = t;
-      if (drag.current !== null) { v = (drag.current - a) * .25; a += v * k; }
-      else { const target = calm ? 3 : 3 + Math.sin(t / 800) * 6; v = (v + (target - a) * .012 * k) * Math.pow(.97, k); a += v * k; }
-      ref.current.style.transform = `rotate(${a}deg)`; raf = requestAnimationFrame(loop);
+      const d = drag.current;
+      if (!calm && !d) v += Math.max(-30, Math.min(30, dy * .4));
+      let ta = calm ? 0 : Math.sin(t / 900) * 2.5, ts = 0;
+      if (d) {
+        const p = polar(d.x, d.y);
+        if (d.off === null) { d.off = a - p.deg; d.len = p.len - s; }
+        ta = Math.max(-50, Math.min(50, p.deg + d.off));
+        ts = 45 * Math.tanh((p.len - d.len) / 90);
+      }
+      const k = d ? 380 : 22, c = d ? 32 : 1.7;
+      while (acc >= STEP) {
+        v += ((ta - a) * k - v * c) * STEP; a += v * STEP;
+        sv += ((ts - s) * 260 - sv * (d ? 30 : 11)) * STEP; s += sv * STEP;
+        acc -= STEP;
+      }
+      ref.current.style.transform = `rotate(${a}deg) translate3d(0,${s}px,0)`;
+      card.current.style.transform = `perspective(900px) rotateY(${calm ? 0 : Math.max(-24, Math.min(24, v * .14))}deg)`;
+      raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop); return () => { cancelAnimationFrame(raf); io.disconnect(); };
+    raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
   }, []);
-  const move = e => {
-    const r = ref.current.parentElement.getBoundingClientRect();
-    drag.current = Math.max(-35, Math.min(35, Math.atan2(r.left + r.width / 2 - e.clientX, e.clientY - r.top) * 180 / Math.PI));
+  const polar = (x, y) => {
+    const r = ref.current.parentElement.getBoundingClientRect(), dx = r.left + r.width / 2 - x, dy = y - r.top;
+    return { deg: Math.atan2(dx, Math.max(dy, 40)) * 180 / Math.PI, len: Math.hypot(dx, dy) };
   };
+  const down = e => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, off: null, len: 0 }; };
+  const move = e => { if (drag.current) { drag.current.x = e.clientX; drag.current.y = e.clientY; } };
   const stop = () => { drag.current = null; };
-  return <div className="hang"><div className="swing" ref={ref} onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); move(e); }}
-    onPointerMove={e => drag.current !== null && move(e)} onPointerUp={stop} onPointerCancel={stop}>
-    <i className="strap">ARASH</i><figure><Img k="hero" alt="Arash" draggable="false" /></figure></div></div>;
+  return <div className="hang"><div className="swing" ref={ref}>
+    <div className="strap" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map(i => <span key={i}>ARASH</span>)}</div>
+    <div className="grab" onPointerDown={down} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>
+      <svg className="clasp" viewBox="0 0 48 96" aria-hidden="true">
+        <defs><linearGradient id="metal" x1="0" x2="1"><stop stopColor="#3a3a3a" /><stop offset=".45" stopColor="#b5b5b5" /><stop offset="1" stopColor="#2a2a2a" /></linearGradient></defs>
+        <g fill="none" stroke="url(#metal)" strokeLinecap="round">
+          <rect x="8" y="3" width="32" height="22" rx="10" strokeWidth="5" />
+          <circle cx="24" cy="31" r="6" strokeWidth="5" />
+          <path d="M24 37V47" strokeWidth="10" />
+          <path d="M24 48C13 57 14 70 18 79C22 90 36 87 33 76" strokeWidth="5.5" />
+          <path d="M26 49C32 58 33 66 32 74" strokeWidth="2.5" />
+        </g>
+      </svg>
+      <figure ref={card}><Img k="hero" alt="Arash" draggable="false" /></figure>
+    </div></div></div>;
 }
 
 function Comments() {
@@ -104,31 +128,29 @@ function Site() {
   useEffect(() => { const t = setTimeout(() => setView(tab), 250); return () => clearTimeout(t); }, [tab]);
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, root = document.documentElement;
-    const lenis = !calm && !TOUCH && window.Lenis ? new Lenis({ lerp: .085 }) : null;
-    if (lenis) lenis.stop();
-    let raf, io, hero, run = false;
+    const lenis = !calm && window.Lenis ? new Lenis({ lerp: .085 }) : null;
+    let raf;
+    let seen = "";
     const loop = t => {
-      if (lenis) { if (!run && root.classList.contains("go")) { run = true; lenis.start(); } lenis.raf(t); }
+      if (lenis) lenis.raf(t);
       const h = innerHeight, y = scrollY, end = y + h >= root.scrollHeight - 4;
-      const hv = calm ? "0" : Math.min(1, y / h).toFixed(3);
-      if (hv !== hero) root.style.setProperty("--hero", hero = hv);
+      const key = y + "|" + h + "|" + innerWidth + "|" + root.scrollHeight;
+      if (key === seen) { raf = requestAnimationFrame(loop); return; }
+      seen = key;
+      root.style.setProperty("--hero", calm ? 0 : Math.min(1, y / h).toFixed(3));
       document.querySelectorAll("[data-fx]").forEach(el => {
         let top = 0; for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
         const p = calm || end ? 1 : Math.max(0, Math.min(1, (h * .98 - top + y) / (h * el.dataset.fx)));
-        const v = p.toFixed(3);
-        if (el._p !== v) el.style.setProperty("--p", el._p = v);
+        el.style.setProperty("--p", p.toFixed(3));
       });
       raf = requestAnimationFrame(loop);
     };
-    if (TOUCH) {
-      io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -12% 0px" });
-      document.querySelectorAll("[data-fx]").forEach(el => io.observe(el));
-    } else raf = requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
     const jump = e => { const a = e.target.closest('a[href^="#"]'); if (a && lenis) { e.preventDefault(); lenis.scrollTo(a.getAttribute("href"), { duration: 1.4 }); } };
     document.addEventListener("click", jump);
     const spy = () => { let id = "home"; document.querySelectorAll("main section").forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) id = s.id; }); setActive(id); };
     addEventListener("scroll", spy, { passive: true });
-    return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); if (lenis) lenis.destroy(); document.removeEventListener("click", jump); removeEventListener("scroll", spy); };
+    return () => { cancelAnimationFrame(raf); if (lenis) lenis.destroy(); document.removeEventListener("click", jump); removeEventListener("scroll", spy); };
   }, []);
   const spotify = "https://open.spotify.com/playlist/" + PLAYLIST_ID;
   return <>
@@ -146,10 +168,10 @@ function Site() {
       <section id="portfolio"><div className="head" data-fx=".4"><h2>Portfolio Showcase</h2><p>Saya memulai pendidikan di SDN 134 Panorama, lalu melanjutkan ke SMP Negeri 12 Bandung. Saat ini saya masih belajar di sana untuk menambah ilmu, mengembangkan kemampuan, dan meraih cita-cita.</p></div>
         <div className="tabs"><i style={{ transform: `translateX(${tab * 100}%)` }} />{["Sekolah","Tech Stack"].map((t, i) => <button key={t} aria-selected={tab === i} onClick={() => setTab(i)}>{t}</button>)}</div>
         <div id="panel" data-fx=".45" className={(view ? "grid" : "") + (tab !== view ? " out" : "")}>{view === 0
-          ? SCHOOL.map(([l, n, map]) => <a className="card" key={n} href={map || undefined} target="_blank" rel="noopener"><p className="meta">{l}</p><h3>{n}</h3>{map && <p className="meta">Buka di Maps</p>}</a>)
+          ? SCHOOL.map(([l, n]) => <article className="card" key={n}><p className="meta">{l}</p><h3>{n}</h3></article>)
           : SKILLS.map(([n, ic]) => <div className="tech" key={n}><Icon n={ic} />{n}</div>)}</div></section>
       <section id="playlist"><div className="head" data-fx=".4"><h2>Playlist Saya</h2></div><div className="sp" data-fx=".55">
-        {SPOTIFY_EMBED ? <iframe className="spot" title="Playlist Spotify" src={"https://open.spotify.com/embed/playlist/" + PLAYLIST_ID + "?theme=0"} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
+        {SPOTIFY_EMBED ? <iframe className="spot" title="Playlist Spotify" src={"https://open.spotify.com/embed/playlist/" + PLAYLIST_ID} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
           : <p>Pemutar Spotify tampil di versi download.</p>}
         <a className="btn" href={spotify} target="_blank" rel="noopener">Buka di Spotify</a></div></section>
       <section id="contact"><div className="contact"><div className="box" data-fx=".4"><h2>Contact Me</h2><p>Hubungi saya lewat aplikasi ini.</p><div className="social">
@@ -161,8 +183,8 @@ function Site() {
 }
 function App() {
   const [on, setOn] = useState(false), [intro, setIntro] = useState(true);
-  useEffect(() => { if (on) { document.documentElement.classList.add("go"); const t = setTimeout(() => setIntro(false), 1600); return () => clearTimeout(t); } }, [on]);
-  return <><Site />{on && <Music />}{intro && <Intro leaving={on} go={() => setOn(true)} />}</>;
+  useEffect(() => { if (on) { const t = setTimeout(() => setIntro(false), 1200); return () => clearTimeout(t); } }, [on]);
+  return <>{on && <Site />}{on && <Music />}{intro && <Intro leaving={on} go={() => setOn(true)} />}</>;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 </script></body></html>
