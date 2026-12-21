@@ -90,3 +90,7 @@ h1 .ln i{animation:rise 1.2s var(--ease-elegant) both}h1 .l2 i{animation-delay:.
 .grab figure img{aspect-ratio:4/5;object-position:50% 12%;pointer-events:none}
 @media(max-width:800px){.hang{margin-top:16px}.hang::before,.hang::after{content:""}.strap{height:110px;gap:24px;padding-bottom:12px}.grab figure{width:min(250px,66vw)}}
 @media(prefers-reduced-motion:reduce){.swing{rotate:none}}
+.hang{margin-top:-30px}.hang::before{content:""}
+.hang::after{content:"";z-index:3;top:-11px;left:calc(50% - 19px);width:38px;height:25px;border-radius:9px 9px 3px 3px;background:linear-gradient(#ffffff38,transparent 30%,transparent 62%,#000 66%,#ffffff30 72%,transparent 78%),linear-gradient(90deg,#000,#202020 50%,#000);box-shadow:inset 0 0 0 1px #ffffff38,0 4px 6px #000a}
+.strap{height:calc(var(--len,150px) + var(--s,0px))}
+@media(max-width:800px){.hang{margin-top:16px}.hang::after{content:""}.strap{--len:110px}}
