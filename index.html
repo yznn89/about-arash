@@ -130,13 +130,9 @@ function Site() {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, root = document.documentElement;
     const lenis = !calm && window.Lenis ? new Lenis({ lerp: .085 }) : null;
     let raf;
-    let seen = "";
     const loop = t => {
       if (lenis) lenis.raf(t);
       const h = innerHeight, y = scrollY, end = y + h >= root.scrollHeight - 4;
-      const key = y + "|" + h + "|" + innerWidth + "|" + root.scrollHeight;
-      if (key === seen) { raf = requestAnimationFrame(loop); return; }
-      seen = key;
       root.style.setProperty("--hero", calm ? 0 : Math.min(1, y / h).toFixed(3));
       document.querySelectorAll("[data-fx]").forEach(el => {
         let top = 0; for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
