@@ -111,3 +111,8 @@ html:root{--hero:0!important}
 .hero h1[data-lf] .ln i{animation:none;perspective:700px}
 .lf-c{display:inline-block;transform-origin:50% 100%;animation:lf 1s var(--ease-elegant) calc(.3s + var(--k) * 55ms) backwards}
 @keyframes lf{from{opacity:0;transform:rotateX(-100deg) translateY(.25em)}}
+
+/* Hero "I'm a student...": kata muncul satu per satu */
+.hero p[data-wf]{animation:none}
+.wf-w{display:inline-block;animation:wf .9s var(--ease-elegant) calc(.55s + var(--k) * 45ms) backwards}
+@keyframes wf{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
