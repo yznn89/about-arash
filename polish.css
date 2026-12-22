@@ -132,3 +132,14 @@ html:root{--hero:0!important}
 [data-qb="in"] .qb-w{animation:qbw .8s var(--ease-elegant) calc(.25s + var(--k) * 70ms) backwards}
 @keyframes qb{from{opacity:0;transform:translateY(12px)}}
 @keyframes qbw{from{opacity:0;transform:translateY(.6em);filter:blur(5px)}}
+
+/* Desktop: navbar sejajar dengan isi halaman, paragraf judul bagian tidak terlalu lebar */
+@media(min-width:801px){
+.nav{width:min(1100px,calc(100% - 40px));padding:12px 26px;background:#0d0d0dd9;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nav nav{gap:32px}
+.nav nav a{padding:6px 0}
+.head p{max-width:60ch;margin-inline:auto}
+}
+
+/* Huruf yang dipecah harus mewarisi warna judulnya (aturan "h1 span" di style.css bisa membuatnya abu-abu) */
+h1 .lf-c,h1 .kj-c{color:inherit}
