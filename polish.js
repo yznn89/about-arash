@@ -46,7 +46,7 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
   const SEL = [
     ".brand", "#menu", ".nav nav a",
     ".hero .tags li",
-    "#about .meta:not(.e)", "#about blockquote", "#about .btn",
+    "#about .meta:not(.e)", "#about .btn",
     ".tabs button", ".card .meta", ".card h3", ".tech",
     ".sp p", ".sp .btn",
     ".box h2", ".box>p:not(.note)", ".box .btn"
@@ -106,7 +106,7 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
       if (cur) cur.classList.remove("cur");
       cur = chars[n - 1]; cur.classList.add("cur");
       if (n < chars.length) requestAnimationFrame(step);
-      else { p.dataset.tw = "done"; setTimeout(() => cur.classList.remove("cur"), 2000); }
+      else { p.dataset.tw = "done"; p.dispatchEvent(new CustomEvent("tw-done", { bubbles: true })); setTimeout(() => cur.classList.remove("cur"), 2000); }
     };
     requestAnimationFrame(step);
   };
@@ -215,6 +215,95 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
       p.appendChild(s);
     });
   });
+  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  scan();
+})();
+
+// Jenjang pendidikan: judul scramble/decode + paragraf naik baris per baris
+(() => {
+  const root = document.getElementById("root");
+  if (!root || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#$%&@<>/";
+
+  const scramble = h => {
+    const orig = h.dataset.orig, chars = [...orig];
+    h.textContent = "";
+    const spans = chars.map(ch => {
+      if (ch === " ") { h.appendChild(document.createTextNode(" ")); return null; }
+      const s = document.createElement("span"); s.textContent = ch; h.appendChild(s); return s;
+    });
+    const widths = spans.map(s => s ? s.getBoundingClientRect().width : 0);
+    spans.forEach((s, i) => { if (s) { s.style.cssText = "display:inline-block;text-align:center;width:" + widths[i] + "px"; } });
+    h.dataset.sc = "run";
+    const t0 = performance.now(); let last = 0;
+    const step = t => {
+      const e = t - t0, tick = t - last > 50; if (tick) last = t;
+      let done = true;
+      spans.forEach((s, i) => {
+        if (!s) return;
+        if (e >= 250 + i * 55) { if (s.textContent !== chars[i]) { s.textContent = chars[i]; s.classList.remove("sc-r"); } }
+        else { done = false; if (tick) { s.textContent = POOL[Math.floor(Math.random() * POOL.length)]; s.classList.add("sc-r"); } }
+      });
+      if (!done) requestAnimationFrame(step);
+      else { h.textContent = orig; h.dataset.sc = "done"; }
+    };
+    requestAnimationFrame(step);
+  };
+
+  const lines = p => {
+    const ws = [...p.querySelectorAll(".lr-w")];
+    let top = null, l = -1;
+    ws.forEach(s => {
+      const t = s.offsetTop;
+      if (top === null || Math.abs(t - top) > 4) { l++; top = t; }
+      s.style.setProperty("--l", l);
+    });
+    p.dataset.lr = "in";
+  };
+
+  const io = new IntersectionObserver(list => list.forEach(x => {
+    if (!x.isIntersecting) return;
+    io.unobserve(x.target);
+    x.target.tagName === "H2" ? scramble(x.target) : lines(x.target);
+  }), { threshold: .4 });
+
+  const scan = () => {
+    root.querySelectorAll("#portfolio .head h2:not([data-sc])").forEach(h => {
+      h.dataset.orig = h.textContent; h.setAttribute("aria-label", h.textContent);
+      h.dataset.sc = "wait"; io.observe(h);
+    });
+    root.querySelectorAll("#portfolio .head p:not([data-lr])").forEach(p => {
+      const words = p.textContent.trim().split(/\s+/);
+      p.textContent = "";
+      words.forEach((w, k) => {
+        const s = document.createElement("span"); s.className = "lr-w"; s.textContent = w;
+        if (k) p.appendChild(document.createTextNode(" "));
+        p.appendChild(s);
+      });
+      p.dataset.lr = "wait"; io.observe(p);
+    });
+  };
+  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  scan();
+})();
+
+// Kutipan "Learning by building...": muncul setelah paragraf About selesai ditulis
+(() => {
+  const root = document.getElementById("root");
+  if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const scan = () => root.querySelectorAll("#about blockquote:not([data-qb])").forEach(q => {
+    const p = q.parentElement && q.parentElement.querySelector(".words[data-tw]");
+    if (!p) return; // paragraf tidak memakai efek mengetik: kutipan tampil biasa
+    const words = q.textContent.trim().split(/\s+/);
+    q.textContent = "";
+    words.forEach((w, k) => {
+      const s = document.createElement("span"); s.className = "qb-w"; s.style.setProperty("--k", k); s.textContent = w;
+      if (k) q.appendChild(document.createTextNode(" "));
+      q.appendChild(s);
+    });
+    q.dataset.qb = p.dataset.tw === "done" ? "in" : "wait";
+  });
+  root.addEventListener("tw-done", () => root.querySelectorAll("#about blockquote[data-qb=wait]").forEach(q => { q.dataset.qb = "in"; }));
   new MutationObserver(scan).observe(root, { childList: true, subtree: true });
   scan();
 })();
