@@ -237,11 +237,11 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
     h.dataset.sc = "run";
     const t0 = performance.now(); let last = 0;
     const step = t => {
-      const e = t - t0, tick = t - last > 50; if (tick) last = t;
+      const e = t - t0, tick = t - last > 80; if (tick) last = t;
       let done = true;
       spans.forEach((s, i) => {
         if (!s) return;
-        if (e >= 250 + i * 55) { if (s.textContent !== chars[i]) { s.textContent = chars[i]; s.classList.remove("sc-r"); } }
+        if (e >= 450 + i * 120) { if (s.textContent !== chars[i]) { s.textContent = chars[i]; s.classList.remove("sc-r"); } }
         else { done = false; if (tick) { s.textContent = POOL[Math.floor(Math.random() * POOL.length)]; s.classList.add("sc-r"); } }
       });
       if (!done) requestAnimationFrame(step);
