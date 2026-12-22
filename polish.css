@@ -122,8 +122,8 @@ html:root{--hero:0!important}
 .sc-r{opacity:.45}
 .lr-w{display:inline-block}
 [data-lr="wait"] .lr-w{opacity:0}
-[data-lr="in"] .lr-w{animation:lr .9s var(--ease-elegant) calc(var(--l) * 130ms) backwards}
-@keyframes lr{from{opacity:0;transform:translateY(.9em);filter:blur(4px)}}
+[data-lr="in"] .lr-w{animation:lr 1.4s var(--ease-elegant) calc(.2s + var(--l) * 300ms) backwards}
+@keyframes lr{from{opacity:0;transform:translateY(1.1em);filter:blur(6px)}}
 
 /* Kutipan About: muncul setelah paragraf selesai diketik */
 [data-qb="wait"]{opacity:0}
