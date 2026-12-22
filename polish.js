@@ -159,3 +159,22 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
   new MutationObserver(scan).observe(root, { childList: true, subtree: true });
   scan();
 })();
+
+// Intro: アラシ muncul satu huruf demi satu huruf
+(() => {
+  const root = document.getElementById("root");
+  if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const scan = () => root.querySelectorAll(".intro h1:not([data-kj])").forEach(h => {
+    const txt = h.textContent;
+    h.setAttribute("aria-label", txt);
+    h.dataset.kj = "1";
+    h.textContent = "";
+    [...txt].forEach((ch, i) => {
+      const s = document.createElement("span");
+      s.className = "kj-c"; s.setAttribute("aria-hidden", "true");
+      s.style.setProperty("--k", i); s.textContent = ch; h.appendChild(s);
+    });
+  });
+  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  scan();
+})();
