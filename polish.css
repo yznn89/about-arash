@@ -105,3 +105,9 @@ html:root{--hero:0!important}
 .intro h1[data-kj]{animation:none}
 .kj-c{display:inline-block;animation:kj 1.3s var(--ease-elegant) calc(.2s + var(--k) * .65s) backwards}
 @keyframes kj{from{opacity:0;transform:translateY(22px) scale(.9);filter:blur(10px)}}
+
+/* Hero "Frontend Developer": letter flip */
+.hero h1[data-lf] .ln{overflow:visible}
+.hero h1[data-lf] .ln i{animation:none;perspective:700px}
+.lf-c{display:inline-block;transform-origin:50% 100%;animation:lf 1s var(--ease-elegant) calc(.3s + var(--k) * 55ms) backwards}
+@keyframes lf{from{opacity:0;transform:rotateX(-100deg) translateY(.25em)}}
