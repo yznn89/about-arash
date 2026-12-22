@@ -178,3 +178,24 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
   new MutationObserver(scan).observe(root, { childList: true, subtree: true });
   scan();
 })();
+
+// Hero "Frontend Developer": huruf berputar (flip) satu per satu
+(() => {
+  const root = document.getElementById("root");
+  if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const scan = () => root.querySelectorAll(".hero h1:not([data-lf])").forEach(h => {
+    h.setAttribute("aria-label", [...h.querySelectorAll(".ln i")].map(i => i.textContent).join(" "));
+    h.dataset.lf = "1";
+    let k = 0;
+    h.querySelectorAll(".ln i").forEach(el => {
+      const txt = el.textContent; el.textContent = "";
+      [...txt].forEach(ch => {
+        const s = document.createElement("span");
+        s.className = "lf-c"; s.setAttribute("aria-hidden", "true");
+        s.style.setProperty("--k", k++); s.textContent = ch; el.appendChild(s);
+      });
+    });
+  });
+  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  scan();
+})();
