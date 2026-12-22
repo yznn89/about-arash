@@ -170,7 +170,7 @@ function Site() {
   const spotify = "https://open.spotify.com/playlist/" + PLAYLIST_ID;
   return <>
     <header className="nav"><a className="brand" href="#home">ARASH.DEV</a><button id="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
-      <nav className={menu ? "open" : ""}>{["home","about","portfolio","contact"].map(x => <a key={x} href={"#" + x} className={active === x ? "on" : ""} onClick={() => setMenu(false)}>{x[0].toUpperCase() + x.slice(1)}</a>)}</nav></header>
+      <nav className={menu ? "open" : ""}>{["home","about","jenjang pendidikan","contact"].map(x => <a key={x} href={"#" + x} className={active === x ? "on" : ""} onClick={() => setMenu(false)}>{x[0].toUpperCase() + x.slice(1)}</a>)}</nav></header>
     <main>
       <section id="home" className="hero"><div><p className="meta e">ARASH</p><h1><span className="ln l1"><i>Frontend</i></span><span className="ln l2"><i>Developer</i></span></h1><h2 className="e">Student &amp; Tech Enthusiast</h2>
         <p className="e">I'm a student interested in technology, programming, and building digital experiences while continuously learning new things.</p>
