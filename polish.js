@@ -199,3 +199,22 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
   new MutationObserver(scan).observe(root, { childList: true, subtree: true });
   scan();
 })();
+
+// Hero "I'm a student...": kata muncul bergantian (fade naik)
+(() => {
+  const root = document.getElementById("root");
+  if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const scan = () => root.querySelectorAll(".hero p.e:not(.meta):not([data-wf])").forEach(p => {
+    const words = p.textContent.trim().split(/\s+/);
+    p.dataset.wf = "1";
+    p.textContent = "";
+    words.forEach((w, k) => {
+      const s = document.createElement("span");
+      s.className = "wf-w"; s.style.setProperty("--k", k); s.textContent = w;
+      if (k) p.appendChild(document.createTextNode(" "));
+      p.appendChild(s);
+    });
+  });
+  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  scan();
+})();
