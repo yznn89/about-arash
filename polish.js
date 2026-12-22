@@ -129,3 +129,33 @@ if (matchMedia("(pointer: coarse)").matches && "IntersectionObserver" in window)
   new MutationObserver(scan).observe(root, { childList: true, subtree: true });
   scan();
 })();
+
+// Split reveal untuk nama besar di bagian About: huruf naik satu per satu dari balik garis
+(() => {
+  const root = document.getElementById("root");
+  if (!root || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const io = new IntersectionObserver(list => list.forEach(x => {
+    if (!x.isIntersecting) return;
+    io.unobserve(x.target);
+    x.target.dataset.sr = "in";
+  }), { threshold: .3 });
+
+  const prep = h => {
+    h.setAttribute("aria-label", h.textContent.trim().replace(/\s+/g, " "));
+    h.querySelectorAll(".ln i").forEach((el, line) => {
+      const txt = el.textContent; el.textContent = "";
+      [...txt].forEach((ch, j) => {
+        const s = document.createElement("span");
+        s.className = "sr-c"; s.setAttribute("aria-hidden", "true");
+        s.style.setProperty("--k", line * 4 + j);
+        s.textContent = ch; el.appendChild(s);
+      });
+    });
+    h.dataset.sr = "wait";
+    io.observe(h);
+  };
+  const scan = () => root.querySelectorAll(".big:not([data-sr])").forEach(prep);
+  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  scan();
+})();
