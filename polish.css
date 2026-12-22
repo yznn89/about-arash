@@ -116,3 +116,19 @@ html:root{--hero:0!important}
 .hero p[data-wf]{animation:none}
 .wf-w{display:inline-block;animation:wf .9s var(--ease-elegant) calc(.55s + var(--k) * 45ms) backwards}
 @keyframes wf{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
+
+/* Jenjang pendidikan: judul scramble, paragraf muncul baris per baris */
+#portfolio .head h2[data-sc="wait"]{visibility:hidden}
+.sc-r{opacity:.45}
+.lr-w{display:inline-block}
+[data-lr="wait"] .lr-w{opacity:0}
+[data-lr="in"] .lr-w{animation:lr .9s var(--ease-elegant) calc(var(--l) * 130ms) backwards}
+@keyframes lr{from{opacity:0;transform:translateY(.9em);filter:blur(4px)}}
+
+/* Kutipan About: muncul setelah paragraf selesai diketik */
+[data-qb="wait"]{opacity:0}
+.qb-w{display:inline-block}
+[data-qb="in"]{animation:qb .7s var(--ease-elegant) backwards}
+[data-qb="in"] .qb-w{animation:qbw .8s var(--ease-elegant) calc(.25s + var(--k) * 70ms) backwards}
+@keyframes qb{from{opacity:0;transform:translateY(12px)}}
+@keyframes qbw{from{opacity:0;transform:translateY(.6em);filter:blur(5px)}}
